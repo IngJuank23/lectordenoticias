@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lector de Noticias - Reto 5</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #222;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        #contenedor-noticias {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 10px;
+        }
+
+        .noticia {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .noticia h2 {
+            margin-top: 0;
+            color: #0056a3;
+            cursor: pointer;
+        }
+
+        .noticia img {
+            width: 100%;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        #btn-refrescar {
+            display: block;
+            margin: 0 auto;
+            margin-bottom: 20px;
+            padding: 12px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #btn-refrescar:hover {
+            background: #0056a3;
+        }
+
+        #mensaje-error {
+            text-align: center;
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+<body>
+
+    <header>
+        <h1>📰 Lector de Noticias - Reto 5</h1>
+    </header>
+
+    <button id="btn-refrescar">🔄 Refrescar Noticias</button>
+
+    <p id="mensaje-error"></p>
+
+    <div id="contenedor-noticias"></div>
+
+    <script>
+        const contenedorNoticias = document.getElementById('contenedor-noticias');
+        const mensajeError = document.getElementById('mensaje-error');
+
+        async function cargarNoticias() {
+            mensajeError.textContent = ""; 
+            contenedorNoticias.innerHTML = "<p>Cargando noticias...</p>";
+
+            try {
+                const respuesta = await fetch('https://gnews.io/api/v4/top-headlines?category=general&lang=es&country=mx&apikey=demo');
+
+                if (!respuesta.ok) {
+                    throw new Error("Error en la solicitud: " + respuesta.status);
+                }
+
+                const datos = await respuesta.json();
+
+                contenedorNoticias.innerHTML = ""; 
+
+                if (!datos.articles || datos.articles.length === 0) {
+                    contenedorNoticias.innerHTML = "<p>No hay noticias disponibles.</p>";
+                    return;
+                }
+
+                datos.articles.forEach(noticia => {
+                    const div = document.createElement('div');
+                    div.classList.add('noticia');
+
+                    div.innerHTML = `
+                        <h2 onclick="window.open('${noticia.url}', '_blank')">${noticia.title}</h2>
+                        <p>${noticia.description || "Sin descripción disponible."}</p>
+                        ${noticia.image ? `<img src="${noticia.image}" />` : ""}
+                    `;
+
+                    contenedorNoticias.appendChild(div);
+                });
+
+            } catch (error) {
+                mensajeError.textContent = "⚠ Error al cargar noticias: " + error;
+                contenedorNoticias.innerHTML = "";
+            }
+        }
+
+        document.getElementById("btn-refrescar").addEventListener("click", cargarNoticias);
+
+        cargarNoticias();
+    </script>
+
+</body>
+</html>
